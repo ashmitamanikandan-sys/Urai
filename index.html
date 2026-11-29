@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urai — Voice Notebook for ASHA Workers</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="logo">Urai</div>
+        <div class="tagline" id="taglineText">Speak the visit. We'll write it.</div>
+      </div>
+      <div class="lang-wrap">
+        <select id="langSelect" aria-label="Language"></select>
+      </div>
+    </header>
+
+    <!-- Status Banners -->
+    <div id="noVoiceBanner" class="banner banner-warn hidden" role="status">
+      <span class="banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </span>
+      <span id="noVoiceText">Voice input needs Google Chrome. You can still try the sample.</span>
+    </div>
+
+    <div id="micBlockedBanner" class="banner banner-danger hidden" role="alert">
+      <span class="banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </span>
+      <span id="micBlockedText">Microphone is blocked. Please allow microphone access in the browser.</span>
+    </div>
+
+    <!-- Main Tab Views -->
+    <main class="main-content">
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="greeting-block">
+          <h1 id="greetingText" class="greeting-title">Vanakkam, Lakshmi 👋</h1>
+          <p id="todayDateText" class="greeting-date"></p>
+        </div>
+
+        <!-- Big Mic Action -->
+        <div class="mic-stage">
+          <button id="bigMicBtn" class="big-mic-btn" type="button" aria-label="Speak your visit">
+            <span class="mic-ring" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+          <div id="speakVisitLabel" class="mic-label">Speak your visit</div>
+          <button id="trySampleBtn" class="sample-link-btn" type="button">Try a sample</button>
+        </div>
+
+        <!-- Live Voice Area -->
+        <div id="liveArea" class="live-area hidden">
+          <div class="live-header">
+            <span id="liveStatusText" class="live-status">Listening…</span>
+            <button id="cancelFlowBtn" class="cancel-btn" type="button">Cancel</button>
+          </div>
+          <div id="liveTranscriptText" class="live-transcript"></div>
+          <div id="doneListeningWrap" class="done-listening-wrap hidden">
+            <button id="doneListeningBtn" class="btn-primary btn-done-listening" type="button">Done</button>
+          </div>
+          <div id="flowNoticeText" class="flow-notice hidden"></div>
+        </div>
+
+        <!-- Active Visit Card & Controls -->
+        <div id="visitCardArea" class="visit-card-area hidden">
+          <div id="visitCardContainer"></div>
+
+          <!-- Inline Single-Field Fallback Input -->
+          <div id="fieldInputBox" class="field-input-box hidden">
+            <label id="fieldInputLabel" for="fieldManualInput" class="field-input-label">Please type it here</label>
+            <div class="field-input-row">
+              <input id="fieldManualInput" type="text" class="field-manual-input" />
+              <button id="fieldInputOkBtn" type="button" class="btn-primary btn-ok">OK</button>
+            </div>
+          </div>
+
+          <!-- Confirm Buttons -->
+          <div id="confirmActions" class="confirm-actions hidden">
+            <button id="yesSaveBtn" type="button" class="btn-primary btn-confirm-yes">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span id="yesSaveLabel">Yes, save</span>
+            </button>
+            <button id="changeBtn" type="button" class="btn-outline btn-confirm-no">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              <span id="changeLabel">Change</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Due Today -->
+        <section class="home-section">
+          <h2 id="dueTodayHeading" class="section-heading">Due today</h2>
+          <div id="dueTodayList" class="card-stack"></div>
+        </section>
+
+        <!-- Today's Visits -->
+        <section class="home-section">
+          <h2 id="todaysVisitsHeading" class="section-heading">Today's visits</h2>
+          <div id="todaysVisitsList" class="card-stack"></div>
+        </section>
+      </section>
+
+      <!-- PATIENTS TAB -->
+      <section id="tab-patients" class="tab-panel hidden">
+        <div id="patientsListView">
+          <h2 id="patientsHeading" class="page-heading">Patients</h2>
+          <div id="patientsList" class="card-stack"></div>
+        </div>
+
+        <div id="patientDetailView" class="hidden">
+          <button id="backToPatientsBtn" type="button" class="btn-back">
+            <span aria-hidden="true">←</span>
+            <span id="backBtnLabel">Back</span>
+          </button>
+          <div id="patientDetailHeader" class="card patient-detail-card"></div>
+          <button id="addVisitForPatientBtn" type="button" class="btn-primary btn-add-patient-visit">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span id="addVisitForLabel">Add visit</span>
+          </button>
+          <div id="patientTimeline" class="timeline"></div>
+        </div>
+      </section>
+
+      <!-- REGISTER TAB -->
+      <section id="tab-register" class="tab-panel hidden">
+        <div class="register-header">
+          <h2 id="registerHeading" class="page-heading">Register</h2>
+          <button id="exportCsvBtn" type="button" class="btn-primary btn-export">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="exportCsvLabel">Export CSV</span>
+          </button>
+        </div>
+
+        <div class="table-scroll card">
+          <table id="registerTable" class="register-table">
+            <thead>
+              <tr id="registerTableHead"></tr>
+            </thead>
+            <tbody id="registerTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="reset-wrap">
+          <button id="resetDemoBtn" type="button" class="btn-reset">Reset demo data</button>
+        </div>
+      </section>
+
+      <!-- Debug Footer & Panel -->
+      <footer class="debug-footer">
+        <button id="debugToggleBtn" type="button" class="debug-toggle-btn" title="Debug panel" aria-expanded="false">🔧</button>
+        <div id="debugPanel" class="debug-panel card hidden">
+          <div class="debug-input-row">
+            <input id="debugInput" type="text" class="debug-input" placeholder="Type spoken text to test..." />
+            <button id="debugRunBtn" type="button" class="btn-primary debug-run-btn">Run</button>
+          </div>
+          <div class="debug-section">
+            <div class="debug-label">Raw transcripts (alternatives)</div>
+            <pre id="dbgRaw" class="debug-pre">–</pre>
+          </div>
+          <div class="debug-section">
+            <div class="debug-label">Pre-normalised</div>
+            <pre id="dbgNorm" class="debug-pre">–</pre>
+          </div>
+          <div class="debug-section">
+            <div class="debug-label">English translation (<span id="dbgTranslator">none</span>)</div>
+            <pre id="dbgTrans" class="debug-pre">–</pre>
+          </div>
+          <div class="debug-section">
+            <div class="debug-label">Merged JSON</div>
+            <pre id="dbgJson" class="debug-pre">–</pre>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-tab active" data-tab="home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+        <span id="navHomeLabel">Home</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="patients">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span id="navPatientsLabel">Patients</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="register">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="3" y1="15" x2="21" y2="15"></line>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+        <span id="navRegisterLabel">Register</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
