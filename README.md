@@ -1,7 +1,7 @@
 # Urai (உரை) — Speak the visit. We'll write it.
 
 **🔗 Live demo: https://ashmitamanikandan-sys.github.io/Urai/**  
-**🎥 Demo video: https://www.youtube.com/watch?v=-x2VpzAUeg4
+**🎥 Demo video: https://youtu.be/WMufsNUlRX8?si=FgYSLQeUhmnzkhK1
 
 
 Urai is a voice-first digital notebook for India's ASHA community health workers. Workers speak each home visit naturally in their own language; Urai extracts every clinical detail into a structured card, reads it back aloud, saves on a spoken "yes", flags danger signs, and updates who is due next.
